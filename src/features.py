@@ -58,8 +58,8 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     f["market_x_quote"] = f["market_index"] * f["quote_signal"]
 
     d = pd.to_datetime(df["date"])
-    f["dow"] = d.dt.dayofweek.astype(float)
+    f["dow"] = d.dt.day_of_week.astype(float)
     f["is_weekend"] = (f["dow"] >= 5).astype(float)
-    f["day_of_year"] = d.dt.dayofyear.astype(float)
+    f["day_of_year"] = d.dt.day_of_year.astype(float)
     f["month"] = d.dt.month.astype(float)
     return f

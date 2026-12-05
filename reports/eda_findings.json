@@ -1,0 +1,173 @@
+{
+  "train_shape": [
+    48000,
+    14
+  ],
+  "validation_shape": [
+    12000,
+    13
+  ],
+  "train_date_range": [
+    "2025-01-01",
+    "2025-10-31"
+  ],
+  "validation_date_range": [
+    "2025-11-01",
+    "2025-12-31"
+  ],
+  "missing_train": {
+    "weight": 300,
+    "market_index": 374
+  },
+  "missing_validation": {
+    "weight": 165,
+    "market_index": 249
+  },
+  "duplicate_rows_excl_id_train": 0,
+  "duplicate_load_ids_train": 0,
+  "n_pickups_train": 64,
+  "n_deliveries_train": 64,
+  "n_routes_train": 4014,
+  "cities_only_in_validation": [
+    "Allentown",
+    "Charlotte",
+    "Chicago",
+    "Jackson",
+    "Knoxville",
+    "Laredo",
+    "Norfolk",
+    "San Diego"
+  ],
+  "validation_rows_unseen_route_pct": 12.174999999999999,
+  "validation_rows_unseen_city_pct": 12.058333333333334,
+  "equipment_share_train": {
+    "Dry Van": 0.5667,
+    "Reefer": 0.2509,
+    "Flatbed": 0.1824
+  },
+  "negative_weight_train": 292,
+  "negative_weight_validation": 145,
+  "abs_weight_range_train": [
+    5000.0,
+    47500.0
+  ],
+  "nonpositive_distance": 0,
+  "nonpositive_rate": 0,
+  "rpm_mean_negative_weight_rows": 2.267105428544128,
+  "rpm_mean_positive_weight_rows": 2.215393512458512,
+  "abs_weight_mean_negative_rows": 31724.195205479453,
+  "weight_mean_positive_rows": 31415.35867364158,
+  "cities_with_multiple_coordinates": 0,
+  "corr_distance_vs_haversine": 0.9995349596237133,
+  "distance_over_haversine_median": 1.1822307771142353,
+  "rpm_quantiles": {
+    "0.0": 0.334,
+    "0.01": 1.674,
+    "0.05": 1.808,
+    "0.5": 2.145,
+    "0.95": 2.736,
+    "0.99": 3.177,
+    "1.0": 14.125
+  },
+  "corr_with_rate": {
+    "distance": 0.9085,
+    "weight": 0.0348,
+    "market_index": 0.0342,
+    "quote_signal": -0.0399
+  },
+  "corr_with_rpm": {
+    "distance": -0.3346,
+    "weight": 0.0745,
+    "market_index": 0.0835,
+    "quote_signal": 0.0493
+  },
+  "market_index_within_day_std": 0.024939138977890886,
+  "market_index_between_day_std": 0.1665244260476778,
+  "quote_signal_within_day_std": 0.2605904526776338,
+  "quote_signal_between_day_std": 0.12936121727852457,
+  "validation_market_index_mean": 0.9269130491022041,
+  "train_market_index_mean": 1.0833867156595136,
+  "extreme_rpm_rows": 480,
+  "extreme_rpm_share_short_haul_lt200mi_pct": 5.208333333333334,
+  "all_share_short_haul_lt200mi_pct": 3.5104166666666665,
+  "extreme_rpm_equipment_share": {
+    "Dry Van": 0.523,
+    "Reefer": 0.285,
+    "Flatbed": 0.192
+  },
+  "extreme_rpm_neg_weight_share_pct": 1.0416666666666665,
+  "rows_rpm_gt_6": 270,
+  "rows_rpm_gt_6_median_distance": 832.1500000000001,
+  "monthly": {
+    "2025-01": {
+      "n": 4918,
+      "mean_rate": 2255.967,
+      "mean_rpm": 2.1002,
+      "mean_market": 0.9267,
+      "mean_quote": 2.0684
+    },
+    "2025-02": {
+      "n": 4337,
+      "mean_rate": 2273.8048,
+      "mean_rpm": 2.1229,
+      "mean_market": 0.996,
+      "mean_quote": 2.0971
+    },
+    "2025-03": {
+      "n": 5036,
+      "mean_rate": 2372.2681,
+      "mean_rpm": 2.2061,
+      "mean_market": 1.0729,
+      "mean_quote": 2.1795
+    },
+    "2025-04": {
+      "n": 4819,
+      "mean_rate": 2372.1623,
+      "mean_rpm": 2.2103,
+      "mean_market": 1.2076,
+      "mean_quote": 1.9634
+    },
+    "2025-05": {
+      "n": 4913,
+      "mean_rate": 2421.7763,
+      "mean_rpm": 2.2601,
+      "mean_market": 1.3015,
+      "mean_quote": 1.9128
+    },
+    "2025-06": {
+      "n": 4783,
+      "mean_rate": 2497.0301,
+      "mean_rpm": 2.3325,
+      "mean_market": 1.2803,
+      "mean_quote": 2.296
+    },
+    "2025-07": {
+      "n": 4912,
+      "mean_rate": 2415.162,
+      "mean_rpm": 2.256,
+      "mean_market": 1.2009,
+      "mean_quote": 1.923
+    },
+    "2025-08": {
+      "n": 4759,
+      "mean_rate": 2338.4077,
+      "mean_rpm": 2.1886,
+      "mean_market": 0.9815,
+      "mean_quote": 2.0522
+    },
+    "2025-09": {
+      "n": 4670,
+      "mean_rate": 2406.374,
+      "mean_rpm": 2.2297,
+      "mean_market": 0.893,
+      "mean_quote": 2.1998
+    },
+    "2025-10": {
+      "n": 4853,
+      "mean_rate": 2379.0514,
+      "mean_rpm": 2.2398,
+      "mean_market": 0.9575,
+      "mean_quote": 1.9428
+    }
+  }
+}

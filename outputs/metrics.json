@@ -1,0 +1,164 @@
+{
+  "note": "CV metrics are measured on labeled development data (temporal folds). Official hidden-validation metrics are computed by Spotter and are NOT known.",
+  "final_recipe": {
+    "model": "extra_trees",
+    "target": "log_rpm",
+    "train_target_winsor_quantile": 0.02,
+    "seed": 42
+  },
+  "folds": [
+    {
+      "fold": "fold1",
+      "train_start": "2025-01-01",
+      "train_end": "2025-04-30",
+      "n_train": "19110",
+      "test_start": "2025-05-01",
+      "test_end": "2025-06-30",
+      "n_test": "9696"
+    },
+    {
+      "fold": "fold2",
+      "train_start": "2025-01-01",
+      "train_end": "2025-06-30",
+      "n_train": "28806",
+      "test_start": "2025-07-01",
+      "test_end": "2025-08-31",
+      "n_test": "9671"
+    },
+    {
+      "fold": "fold3",
+      "train_start": "2025-01-01",
+      "train_end": "2025-08-31",
+      "n_train": "38477",
+      "test_start": "2025-09-01",
+      "test_end": "2025-10-31",
+      "n_test": "9523"
+    }
+  ],
+  "temporal_cv_mean": {
+    "baseline_median_rpm": {
+      "mae": 219.3374,
+      "rmse": 662.5717,
+      "r2": 0.8101,
+      "mape_pct": 10.5348,
+      "wape_pct": 9.1099
+    },
+    "final": {
+      "mae": 115.7781,
+      "rmse": 633.0301,
+      "r2": 0.8267,
+      "mape_pct": 5.0072,
+      "wape_pct": 4.8131
+    }
+  },
+  "temporal_cv_per_fold": [
+    {
+      "fold": "fold1",
+      "model": "final",
+      "mae": 99.1009,
+      "rmse": 631.8033,
+      "r2": 0.8332,
+      "mape_pct": 4.1507,
+      "wape_pct": 4.0303
+    },
+    {
+      "fold": "fold1",
+      "model": "baseline_median_rpm",
+      "mae": 206.1843,
+      "rmse": 654.1803,
+      "r2": 0.8212,
+      "mape_pct": 11.0114,
+      "wape_pct": 8.3852
+    },
+    {
+      "fold": "fold2",
+      "model": "final",
+      "mae": 126.3733,
+      "rmse": 628.6142,
+      "r2": 0.8222,
+      "mape_pct": 5.618,
+      "wape_pct": 5.3156
+    },
+    {
+      "fold": "fold2",
+      "model": "baseline_median_rpm",
+      "mae": 222.7312,
+      "rmse": 662.8747,
+      "r2": 0.8022,
+      "mape_pct": 10.1055,
+      "wape_pct": 9.3687
+    },
+    {
+      "fold": "fold3",
+      "model": "final",
+      "mae": 121.8599,
+      "rmse": 638.6728,
+      "r2": 0.8248,
+      "mape_pct": 5.2527,
+      "wape_pct": 5.0935
+    },
+    {
+      "fold": "fold3",
+      "model": "baseline_median_rpm",
+      "mae": 229.0966,
+      "rmse": 670.66,
+      "r2": 0.8069,
+      "mape_pct": 10.4874,
+      "wape_pct": 9.5758
+    }
+  ],
+  "fold3_segment_errors": {
+    "mae_by_equipment": {
+      "Dry Van": 115.01,
+      "Flatbed": 123.68,
+      "Reefer": 135.87
+    },
+    "mae_by_distance_bin": {
+      "(0, 300]": 25.83,
+      "(300, 600]": 60.02,
+      "(600, 1000]": 90.42,
+      "(1000, 1500]": 139.21,
+      "(1500, 2000]": 206.24,
+      "(2000, 4000]": 212.87
+    },
+    "mean_signed_error": -93.10662926010036,
+    "median_abs_error": 45.98396338704276,
+    "p90_abs_error": 158.4178259217734,
+    "share_rows_abs_pct_error_gt_20pct": 0.015121285309251286
+  },
+  "cold_start_check": {
+    "held_out_cities": [
+      "Bakersfield",
+      "Hartford",
+      "Memphis",
+      "New York",
+      "San Antonio",
+      "Toledo",
+      "Tulsa",
+      "Washington"
+    ],
+    "n_test_rows": 2516,
+    "mae_cities_seen": 127.61473838964159,
+    "mae_cities_unseen": 128.70430140363686
+  },
+  "validation_prediction_summary": {
+    "count": 12000.0,
+    "mean": 2325.25,
+    "std": 1350.17,
+    "min": 177.09,
+    "25%": 1249.72,
+    "50%": 2002.17,
+    "75%": 3315.23,
+    "max": 6745.26
+  },
+  "december_prediction_summary": {
+    "count": 31.0,
+    "mean": 797.73,
+    "std": 4.89,
+    "min": 788.24,
+    "25%": 795.16,
+    "50%": 797.28,
+    "75%": 800.74,
+    "max": 809.84
+  }
+}

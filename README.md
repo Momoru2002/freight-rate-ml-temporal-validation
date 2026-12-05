@@ -23,6 +23,7 @@ python -m pytest -q
 ```
 **Windows PowerShell**
 ```powershell
+# if `python` is not found, use `py` instead for the first line (py -m venv .venv)
 python -m venv .venv; .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python scripts\run_eda.py; python scripts\run_experiments.py; python scripts\run_pipeline.py
@@ -89,5 +90,11 @@ The input file lacks `market_index`/`quote_signal`. We use the per-day median of
 ## Limitations
 - Hidden validation performance is unknown; CV is on Jan–Oct and may not carry to Nov–Dec regime.
 - The December chart is nearly flat by construction; quote_signal is noisy per load and weakly informative.
+- Robust training improves MAE but pulls predictions toward the typical load: on the Sep–Oct fold the mean signed error is −$93 (about 4% of the average rate), so the model slightly under-predicts on average. RMSE-style metrics would not reward this trade-off.
 - The 2% winsorization choice and the ExtraTrees choice were selected on the same folds (small selection optimism; differences between top models are within fold-to-fold noise).
 - Hyperparameter tuning was light (1 CPU budget).
+
+## Figures and report
+- `reports/figures/`: EDA figures, `12_temporal_folds.png` (split design), `11_residual_analysis.png`.
+- `scorer_results/candidate_december.png`: chart produced by the unmodified `score.py`.
+- A written report (PDF/DOCX) accompanies the submission.

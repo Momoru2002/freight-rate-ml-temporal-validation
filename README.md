@@ -1,4 +1,6 @@
-# Freight Rate ML — Temporal Validation (Spotter assessment)
+# freight-rate-ml-temporal-validation
+
+Spotter freight rate prediction — independent ML solution with leakage-safe temporal validation.
 
 Predicts `posted_rate` for spot truckload freight. Independently implemented; the six public repositories were
 used only for methodological benchmarking (no code, predictions, metrics or reports reused).

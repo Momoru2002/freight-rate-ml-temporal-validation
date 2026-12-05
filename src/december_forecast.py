@@ -17,15 +17,29 @@ from .train import FreightModel
 
 
 def daily_market_signals(validation: pd.DataFrame) -> pd.DataFrame:
-    g = validation.groupby("date")[["market_index", "quote_signal"]].median()
-    g["n_loads"] = validation.groupby("date").size()
+    required = {"date", "market_index", "quote_signal"}
+    missing = required - set(validation.columns)
+    if missing:
+        raise ValueError(f"Validation features missing columns: {sorted(missing)}")
+    if validation.empty:
+        raise ValueError("Cannot derive December signals from an empty validation frame")
+    frame = validation.copy()
+    frame["date"] = pd.to_datetime(frame["date"], errors="coerce")
+    if frame["date"].isna().any():
+        raise ValueError("Validation contains invalid dates")
+    g = frame.groupby("date")[["market_index", "quote_signal"]].median()
+    g["n_loads"] = frame.groupby("date").size()
     return g
 
 
 def build_december_frame(december: pd.DataFrame, validation: pd.DataFrame, model: FreightModel) -> pd.DataFrame:
     sig = daily_market_signals(validation)
     df = december.copy()
-    df["date"] = pd.to_datetime(df["date"])
+    df["date"] = pd.to_datetime(df["date"], errors="coerce")
+    if df["date"].isna().any():
+        raise ValueError("December input contains invalid dates")
+    if df["date"].duplicated().any():
+        raise ValueError("December input contains duplicate dates")
     missing = sorted(set(df["date"]) - set(sig.index))
     if missing:
         raise ValueError(f"no market signals available in validation.csv for dates: {missing[:3]}...")
@@ -43,8 +57,22 @@ def build_december_frame(december: pd.DataFrame, validation: pd.DataFrame, model
 
 def predict_december(model: FreightModel, december: pd.DataFrame, validation: pd.DataFrame) -> pd.DataFrame:
     frame = build_december_frame(december, validation, model)
-    out = december.copy()  # preserves the original seven columns, their order and original string dates
+    expected_dates = pd.date_range("2025-12-01", "2025-12-31", freq="D")
+    if len(frame) != 31 or set(frame["date"]) != set(expected_dates):
+        raise ValueError("December input must contain exactly one row for every date in December 2025")
+    for column, expected in config.DECEMBER_FIXED.items():
+        if column not in frame:
+            raise ValueError(f"December input is missing {column}")
+        if column in {"distance", "weight"}:
+            if not np.isclose(pd.to_numeric(frame[column]), expected).all():
+                raise ValueError(f"Unexpected December fixed input for {column}")
+        elif not frame[column].eq(expected).all():
+            raise ValueError(f"Unexpected December fixed input for {column}")
+
+    out = december.copy()  # preserves original columns and date representation
     out["predicted_rate"] = np.round(model.predict(frame), 2)
-    assert list(out.columns) == config.DECEMBER_COLUMNS
-    assert (out["predicted_rate"] > 0).all() and len(out) == 31
+    if list(out.columns) != config.DECEMBER_COLUMNS:
+        raise ValueError(f"Unexpected December output columns: {list(out.columns)}")
+    if not np.isfinite(out["predicted_rate"]).all() or (out["predicted_rate"] <= 0).any():
+        raise ValueError("December predictions must be finite and positive")
     return out

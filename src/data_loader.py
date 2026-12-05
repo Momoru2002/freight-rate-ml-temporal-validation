@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from . import config
@@ -30,10 +31,27 @@ def _check_columns(df: pd.DataFrame, expected: list[str], label: str) -> None:
         raise ValueError(f"{label}: unexpected columns {list(df.columns)}; expected {expected}")
 
 
+def _check_load_rows(df: pd.DataFrame, label: str) -> None:
+    if df.empty:
+        raise ValueError(f"{label}: file contains no rows")
+    if df["load_id"].isna().any() or df["load_id"].duplicated().any():
+        raise ValueError(f"{label}: load_id must be present and unique")
+    dates = pd.to_datetime(df["date"], errors="coerce")
+    if dates.isna().any():
+        raise ValueError(f"{label}: date contains missing or invalid values")
+    distance = pd.to_numeric(df["distance"], errors="coerce").to_numpy(dtype=float)
+    if not np.isfinite(distance).all() or (distance <= 0).any():
+        raise ValueError(f"{label}: distance must contain finite positive numbers")
+
+
 def load_train(data_dir: Path | None = None) -> pd.DataFrame:
     df = pd.read_csv(resolve("train", data_dir))
     _check_columns(df, TRAIN_COLUMNS, "train-test.csv")
+    _check_load_rows(df, "train-test.csv")
     df["date"] = pd.to_datetime(df["date"])
+    target = pd.to_numeric(df[config.TARGET], errors="coerce").to_numpy(dtype=float)
+    if not np.isfinite(target).all() or not (target > 0).all():
+        raise ValueError("train-test.csv: posted_rate must contain finite positive numbers")
     return df.sort_values(["date", "load_id"]).reset_index(drop=True)
 
 
@@ -41,6 +59,7 @@ def load_validation(data_dir: Path | None = None) -> pd.DataFrame:
     """Unlabeled official validation loads. Never used for fitting."""
     df = pd.read_csv(resolve("validation", data_dir))
     _check_columns(df, VALIDATION_COLUMNS, "validation.csv")
+    _check_load_rows(df, "validation.csv")
     df["date"] = pd.to_datetime(df["date"])
     return df  # original row order preserved
 

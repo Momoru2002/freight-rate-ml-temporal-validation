@@ -41,19 +41,41 @@ class Cleaner:
     city_coords: dict[str, tuple[float, float]] = field(default_factory=dict)
 
     def fit(self, train: pd.DataFrame) -> "Cleaner":
-        w = train["weight"].abs()  # negative weights are sign errors (see EDA)
+        required = {"weight", "equipment", "market_index", "quote_signal",
+                    "pickup", "delivery", "pickup_lat", "pickup_lon",
+                    "delivery_lat", "delivery_lon"}
+        missing = required - set(train.columns)
+        if missing:
+            raise ValueError(f"Cleaner.fit missing columns: {sorted(missing)}")
+        if train.empty:
+            raise ValueError("Cleaner.fit received an empty training frame")
+
+        w = train["weight"].abs()  # negative weights are treated as sign errors (EDA assumption)
         self.weight_median = float(w.median())
         self.weight_median_by_equipment = w.groupby(train["equipment"]).median().to_dict()
         self.market_index_median = float(train["market_index"].median())
         self.quote_signal_median = float(train["quote_signal"].median())
+        if not np.isfinite(self.weight_median):
+            raise ValueError("Training weight has no usable values for imputation")
+        if not np.isfinite(self.market_index_median):
+            raise ValueError("Training market_index has no usable values for fallback")
+        if not np.isfinite(self.quote_signal_median):
+            raise ValueError("Training quote_signal has no usable values for fallback")
         coords: dict[str, tuple[float, float]] = {}
         for city_col, lat, lon in (("pickup", "pickup_lat", "pickup_lon"), ("delivery", "delivery_lat", "delivery_lon")):
             for city, row in train.groupby(city_col)[[lat, lon]].first().iterrows():
-                coords.setdefault(str(city), (float(row[lat]), float(row[lon])))
+                if pd.notna(row[lat]) and pd.notna(row[lon]):
+                    coords.setdefault(str(city), (float(row[lat]), float(row[lon])))
         self.city_coords = coords
         return self
 
     def transform(self, df: pd.DataFrame) -> pd.DataFrame:
+        required = {"weight", "equipment", "date", "market_index", "quote_signal"}
+        missing = required - set(df.columns)
+        if missing:
+            raise ValueError(f"Cleaner.transform missing columns: {sorted(missing)}")
+        if not self.weight_median_by_equipment and not np.isfinite(self.weight_median):
+            raise RuntimeError("Cleaner must be fitted before transform")
         out = df.copy()
         out["weight_was_negative"] = (out["weight"] < 0).astype(int)
         out["weight"] = out["weight"].abs()

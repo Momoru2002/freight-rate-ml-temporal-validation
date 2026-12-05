@@ -15,6 +15,12 @@ TARGET_MODES = ("raw", "log", "log_rpm")
 
 
 def encode_target(y: np.ndarray, distance: np.ndarray, mode: str) -> np.ndarray:
+    y = np.asarray(y, dtype=float)
+    distance = np.asarray(distance, dtype=float)
+    if not np.isfinite(y).all() or (y <= 0).any():
+        raise ValueError("Target values must be finite and strictly positive")
+    if not np.isfinite(distance).all() or (distance <= 0).any():
+        raise ValueError("Distance values must be finite and strictly positive")
     if mode == "raw":
         return y
     if mode == "log":
@@ -99,9 +105,18 @@ class FreightModel:
 
     def predict(self, df: pd.DataFrame) -> np.ndarray:
         from .features import build_features
+        if "distance" not in df:
+            raise ValueError("Prediction input is missing distance")
+        distance = pd.to_numeric(df["distance"], errors="coerce").to_numpy(dtype=float)
+        if not np.isfinite(distance).all() or (distance <= 0).any():
+            raise ValueError("Prediction distances must be finite and strictly positive")
         X = build_features(self.cleaner.transform(df))[self.feature_cols]
+        if X.isna().any().any() or not np.isfinite(X.to_numpy(dtype=float)).all():
+            raise ValueError("Feature matrix contains NaN or infinite values")
         z = sum(w * self.regressors[k].predict(X) for k, w in self.weights.items())
-        pred = decode_target(np.asarray(z, dtype=float), df["distance"].to_numpy(dtype=float), self.target_mode)
+        pred = decode_target(np.asarray(z, dtype=float), distance, self.target_mode)
+        if not np.isfinite(pred).all() or (pred <= 0).any():
+            raise ValueError("Model produced non-finite or non-positive predictions")
         return pred
 
     def save(self, path):
